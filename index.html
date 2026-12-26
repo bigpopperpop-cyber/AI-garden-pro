@@ -1005,6 +1005,10 @@
           <button type="button" class="btn btn-primary btn-sm" id="addTaskBtn">+ Task</button>
         </div>
       </div>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; padding:10px 12px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border)">
+        <span style="font-size:12px; color:var(--text-muted)">Tap the downloaded file to add these dates to Apple or Google Calendar.</span>
+        <button type="button" class="btn btn-soft btn-xs" id="exportAllIcsBtn">Add to Phone Calendar (.ics)</button>
+      </div>
       <div id="tasksList"></div>
     </div>
   </section>
@@ -1607,10 +1611,12 @@
       const plantsHtml = plants.length ? plants.map((p) => {
         const photos = p.stagePhotos || {};
         const ms = (p.plantedDate && p.stageDays) ? computeMilestones(p.plantedDate, p.stageDays) : [];
+        const plantOpenStageCount = state.tasks.filter((t) => !t.done && t.plantId === p.id && t.dueDate).length;
         const msHtml = ms.length ? `
           <div class="milestone-strip">
             ${ms.map((m) => `<span class="milestone-pill">${esc(m.label)}: ${esc(formatShortDate(m.date))}</span>`).join("")}
-          </div>` : "";
+          </div>
+          ${plantOpenStageCount > 0 ? `<div style="margin-top:6px"><button type="button" class="btn btn-soft btn-xs" data-ics-plant="${esc(p.id)}">Add to Phone Calendar (.ics)</button></div>` : ""}` : "";
 
         return `
         <div class="row-item" style="flex-direction:column; align-items:stretch; gap:4px">
@@ -1719,6 +1725,9 @@
     });
     list.querySelectorAll("[data-photo-plant]").forEach((b) => {
       b.addEventListener("click", () => openStagePhotoModal(b.dataset.photoPlant, b.dataset.photoStage));
+    });
+    list.querySelectorAll("[data-ics-plant]").forEach((b) => {
+      b.addEventListener("click", () => exportPlantIcs(b.dataset.icsPlant));
     });
     list.querySelectorAll("[data-del-plant]").forEach((b) => {
       b.addEventListener("click", () => {
@@ -2378,6 +2387,7 @@
   document.getElementById("homeJumpTasksBtn").addEventListener("click", () => switchView("tasks"));
   document.getElementById("addGardenBtn").addEventListener("click", openAddGardenModal);
   document.getElementById("addTaskBtn").addEventListener("click", () => openAddTaskModal(selectedDate || todayLocalStr()));
+  document.getElementById("exportAllIcsBtn").addEventListener("click", exportAllTasksIcs);
   document.getElementById("clearDateBtn").addEventListener("click", () => { selectedDate = null; renderCalendar(); renderTasksList(); });
 
   document.getElementById("welcomeLoadSampleBtn").addEventListener("click", () => {
@@ -2455,8 +2465,99 @@
     reader.readAsText(file);
   });
 
+  // RFC 5545 .ics Calendar Export (all-day local dates, zero UTC day shift)
+  function escapeIcsText(str) {
+    return String(str == null ? "" : str)
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\r\n|\r|\n/g, "\\n");
+  }
+  function toIcsDate(dateStr) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return "";
+    return dateStr.replace(/-/g, "");
+  }
+  function formatIcsStamp() {
+    const d = new Date();
+    return `${d.getUTCFullYear()}${pad2(d.getUTCMonth() + 1)}${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}${pad2(d.getUTCMinutes())}${pad2(d.getUTCSeconds())}Z`;
+  }
+  function safeFileSlug(str) {
+    return String(str || "garden").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "garden";
+  }
+  function buildIcsContent(tasks, calName) {
+    const stamp = formatIcsStamp();
+    const lines = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//HydroGrow Pro//Garden Manager//EN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH",
+      `X-WR-CALNAME:${escapeIcsText(calName || "HydroGrow Pro")}`
+    ];
+    tasks.forEach((t) => {
+      if (!t || t.done || !t.dueDate || !/^\d{4}-\d{2}-\d{2}$/.test(t.dueDate)) return;
+      const g = state.gardens.find((x) => x.id === t.gardenId);
+      const dtStart = toIcsDate(t.dueDate);
+      const dtEnd = toIcsDate(addDaysLocal(t.dueDate, 1));
+      const descParts = [];
+      if (g) descParts.push(`Garden: ${g.name} (${g.type})`);
+      if (t.isAutoStage) descParts.push("Approximate plant stage check-in from HydroGrow Pro.");
+      else descParts.push("Reminder from HydroGrow Pro.");
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:${escapeIcsText(t.id || uid("ev"))}@hydrogrow-pro`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${dtStart}`,
+        `DTEND;VALUE=DATE:${dtEnd}`,
+        `SUMMARY:${escapeIcsText(t.title || "Garden Reminder")}`,
+        `DESCRIPTION:${escapeIcsText(descParts.join("\n"))}`,
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        `DESCRIPTION:${escapeIcsText(t.title || "Garden Reminder")}`,
+        "TRIGGER;RELATED=START:PT9H",
+        "END:VALARM",
+        "END:VEVENT"
+      );
+    });
+    lines.push("END:VCALENDAR", "");
+    return lines.join("\r\n");
+  }
+  function downloadIcsFile(tasks, filename, calName) {
+    const valid = (tasks || []).filter((t) => t && !t.done && t.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(t.dueDate));
+    if (!valid.length) {
+      showToast("No upcoming tasks to export yet.");
+      return false;
+    }
+    const content = buildIcsContent(valid, calName);
+    const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 100);
+    showToast("Downloaded! Tap the file to add dates to Apple or Google Calendar.");
+    return true;
+  }
+  function exportPlantIcs(plantId) {
+    const p = state.plants.find((x) => x.id === plantId);
+    if (!p) return;
+    const pTasks = state.tasks.filter((t) => !t.done && t.plantId === plantId && t.dueDate);
+    downloadIcsFile(pTasks, `hydrogrow-${safeFileSlug(p.name)}-${todayLocalStr()}.ics`, `HydroGrow: ${p.name}`);
+  }
+  function exportAllTasksIcs() {
+    const open = state.tasks.filter((t) => !t.done && t.dueDate);
+    downloadIcsFile(open, `hydrogrow-tasks-${todayLocalStr()}.ics`, "HydroGrow Pro Garden");
+  }
+
   // Expose minimal test handle
   window.__HYDROGROW__ = {
+    escapeIcsText,
+    toIcsDate,
+    buildIcsContent,
+    exportPlantIcs,
+    exportAllTasksIcs,
     PLANT_PRESETS,
     computeMilestones,
     syncPlantStageTasks,
