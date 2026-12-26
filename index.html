@@ -1,14 +1,2488 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>HydroGrow Pro | Garden Management</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/index.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HydroGrow Pro — Garden Manager</title>
+<style>
+  :root {
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-2: #F1F5F9;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --text: #0F172A;
+    --text-muted: #475569;
+    --text-subtle: #64748B;
+    --accent: #059669;
+    --accent-hover: #047857;
+    --accent-soft: #ECFDF5;
+    --accent-border: #A7F3D0;
+    --accent-text: #065F46;
+    --good-bg: #ECFDF5;
+    --good-text: #065F46;
+    --good-border: #A7F3D0;
+    --warn-bg: #FFFBEB;
+    --warn-text: #92400E;
+    --warn-border: #FDE68A;
+    --high-bg: #FEF2F2;
+    --high-text: #991B1B;
+    --high-border: #FECACA;
+    --stage-bg: #EFF6FF;
+    --stage-text: #1E40AF;
+    --stage-border: #BFDBFE;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    --shadow-lg: 0 16px 38px rgba(15, 23, 42, 0.14);
+    --nav-bg: rgba(255, 255, 255, 0.95);
+    --backdrop: rgba(15, 23, 42, 0.56);
+    --radius: 18px;
+    --radius-sm: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  html[data-theme="dark"] {
+    --bg: #0B1220;
+    --surface: #121C31;
+    --surface-2: #192642;
+    --border: #263554;
+    --border-strong: #374B74;
+    --text: #F8FAFC;
+    --text-muted: #CBD5E1;
+    --text-subtle: #94A3B8;
+    --accent: #10B981;
+    --accent-hover: #34D399;
+    --accent-soft: rgba(16, 185, 129, 0.16);
+    --accent-border: rgba(16, 185, 129, 0.36);
+    --accent-text: #6EE7B7;
+    --good-bg: rgba(16, 185, 129, 0.18);
+    --good-text: #6EE7B7;
+    --good-border: rgba(16, 185, 129, 0.36);
+    --warn-bg: rgba(245, 158, 11, 0.18);
+    --warn-text: #FCD34D;
+    --warn-border: rgba(245, 158, 11, 0.38);
+    --high-bg: rgba(239, 68, 68, 0.2);
+    --high-text: #FCA5A5;
+    --high-border: rgba(239, 68, 68, 0.4);
+    --stage-bg: rgba(59, 130, 246, 0.18);
+    --stage-text: #93C5FD;
+    --stage-border: rgba(59, 130, 246, 0.38);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.58);
+    --nav-bg: rgba(18, 28, 49, 0.95);
+    --backdrop: rgba(2, 6, 23, 0.74);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+  body {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+  .topbar-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #059669, #10B981);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+  }
+  .brand-title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-subtle);
+  }
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+  .icon-btn:hover { background: var(--surface-2); }
+  .icon-btn:active { transform: scale(0.96); }
+  .icon-btn:focus-visible, .btn:focus-visible, .nav-item:focus-visible, .swatch-btn:focus-visible, .stage-btn:focus-visible, .photo-slot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Main Container */
+  .app-shell {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 16px 14px 20px;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.18s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
+  }
+  .card-soft {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .card-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin: 3px 0 0;
+    line-height: 1.45;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-soft {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent-text);
+  }
+  .btn-danger {
+    background: var(--high-bg);
+    border-color: var(--high-border);
+    color: var(--high-text);
+  }
+  .btn-sm {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 11px;
+  }
+  .btn-xs {
+    min-height: 30px;
+    padding: 4px 9px;
+    font-size: 12px;
+    border-radius: 9px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Strip Color Swatches */
+  .strip-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .strip-label span {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-subtle);
+  }
+  .swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .swatch-btn {
+    border: 2px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 14px;
+    padding: 12px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    text-align: center;
+  }
+  .swatch-btn:active { transform: scale(0.97); }
+  .swatch-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 2px var(--accent-border);
+  }
+  .swatch-pad {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    box-shadow: inset 0 -2px 4px rgba(0,0,0,0.12);
+  }
+  .swatch-name {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text);
+  }
+  .swatch-range {
+    font-size: 11px;
+    color: var(--text-subtle);
+    line-height: 1.1;
+  }
+
+  .feedback-box {
+    border-radius: 14px;
+    padding: 13px 14px;
+    font-size: 14px;
+    line-height: 1.45;
+    border: 1px solid transparent;
+    margin-bottom: 12px;
+  }
+  .feedback-good { background: var(--good-bg); color: var(--good-text); border-color: var(--good-border); }
+  .feedback-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+  .feedback-high { background: var(--high-bg); color: var(--high-text); border-color: var(--high-border); }
+
+  /* Optional details disclosure */
+  details.quiet-details {
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  details.quiet-details summary {
+    cursor: pointer;
+    color: var(--text-subtle);
+    font-weight: 600;
+    padding: 4px 0;
+    list-style: none;
+  }
+  details.quiet-details summary::-webkit-details-marker { display: none; }
+  details.quiet-details summary::before { content: "+ "; font-weight: 700; }
+  details.quiet-details[open] summary::before { content: "− "; }
+
+  /* Badges & Pills */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .badge-good { background: var(--good-bg); color: var(--good-text); border-color: var(--good-border); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+  .badge-high { background: var(--high-bg); color: var(--high-text); border-color: var(--high-border); }
+  .badge-stage { background: var(--stage-bg); color: var(--stage-text); border-color: var(--stage-border); }
+  .badge-neutral { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
+
+  /* Forms */
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 5px;
+  }
+  .input, .select, .textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 400px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    cursor: pointer;
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-text);
+  }
+  .check-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* List rows */
+  .row-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+  }
+  .row-item:last-child { margin-bottom: 0; }
+  .row-main { min-width: 0; flex: 1; }
+  .row-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .row-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; line-height: 1.35; }
+
+  /* Stage 4-step pills */
+  .stage-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .stage-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 7px 3px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.15;
+    transition: all 0.14s ease;
+  }
+  .stage-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  /* Stage Photo Timeline Strip */
+  .photo-timeline-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-subtle);
+    margin-top: 10px;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .photo-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .photo-slot {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    border: 1.5px dashed var(--border-strong);
+    background: var(--surface);
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-subtle);
+    transition: border-color 0.15s ease, transform 0.1s ease;
+  }
+  .photo-slot:hover { border-color: var(--accent); color: var(--accent-text); }
+  .photo-slot:active { transform: scale(0.97); }
+  .photo-slot.has-photo {
+    border-style: solid;
+    border-color: var(--accent-border);
+  }
+  .photo-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .photo-slot-cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 3px;
+    background: rgba(15, 23, 42, 0.68);
+    color: #FFFFFF;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .photo-slot-empty-cap {
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    padding: 0 2px;
+  }
+
+  /* Milestone preview strip inside plant & modal */
+  .milestone-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .milestone-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--stage-bg);
+    color: var(--stage-text);
+    border: 1px solid var(--stage-border);
+  }
+
+  /* Stage photo lightbox preview */
+  .photo-preview-img {
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  /* Calendar */
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .cal-month { font-size: 16px; font-weight: 700; }
+  .cal-weekdays, .cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-wd {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-subtle);
+    padding: 4px 0;
+  }
+  .cal-day {
+    min-height: 44px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 7px 2px 4px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .cal-day.other { opacity: 0.35; }
+  .cal-day.today { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+  .cal-day.selected { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+  .cal-dots { display: flex; gap: 3px; margin-top: 4px; flex-wrap: wrap; justify-content: center; }
+  .cal-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+  .cal-dot.stage { background: #3B82F6; }
+  .cal-dot.done { background: var(--text-subtle); }
+  .cal-day.selected .cal-dot { background: #FFFFFF; }
+
+  .cal-legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .cal-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Task checkbox */
+  .task-check {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    border: 2px solid var(--border-strong);
+    background: var(--surface);
+    color: #FFFFFF;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .task-check.checked { background: var(--accent); border-color: var(--accent); }
+  .task-done { text-decoration: line-through; opacity: 0.6; }
+
+  /* Help problem cards */
+  .prob-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .prob-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
+
+  /* Cheat sheet rows */
+  .cheat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .cheat-row:last-child { border-bottom: none; }
+  .cheat-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    flex-shrink: 0;
+  }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 26px 14px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+  }
+  .empty-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .empty-sub { font-size: 13px; margin: 0 auto 14px; max-width: 320px; line-height: 1.45; }
+
+  /* Floating 4-tab Bottom Pill Bar */
+  .bottom-nav-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    display: flex;
+    justify-content: center;
+    padding: 0 12px;
+    pointer-events: none;
+  }
+  .bottom-nav {
+    pointer-events: auto;
+    width: min(400px, 100%);
+    background: var(--nav-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(14px);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px;
+    gap: 4px;
+  }
+  .nav-item {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    transition: all 0.15s ease;
+  }
+  .nav-item svg { width: 21px; height: 21px; }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent-text); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: var(--backdrop);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+    backdrop-filter: blur(4px);
+  }
+  @media (min-width: 560px) {
+    .modal-overlay { align-items: center; }
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    width: min(500px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 2;
+  }
+  .modal-title { font-size: 17px; font-weight: 700; margin: 0; }
+  .modal-body { padding: 16px 18px; }
+  .modal-foot {
+    padding: 12px 18px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Toggle switch */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .switch-row:last-child { border-bottom: none; }
+  .toggle {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--border-strong);
+    border: none;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    transition: transform 0.2s ease;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle.on::after { transform: translateX(20px); }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 150;
+    width: min(360px, calc(100vw - 24px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: #0F172A;
+    color: #F8FAFC;
+    padding: 11px 15px;
+    border-radius: 13px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+  }
+  html[data-theme="dark"] .toast { background: #F8FAFC; color: #0F172A; }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+</style>
 </head>
 <body>
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">HydroGrow Pro</div>
+        <div class="brand-sub">Simple pH &amp; Nitrates Garden Log</div>
+      </div>
+    </div>
+    <button type="button" class="icon-btn" id="openSetupBtn" aria-label="Setup, Dark Mode, and Backup" title="Setup">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="app-shell">
+  <!-- HOME -->
+  <section id="view-home" class="view active" aria-label="Home">
+    <div id="welcomeCard" class="card card-soft" style="display:none">
+      <h2 class="card-title">Welcome to your garden</h2>
+      <p class="card-sub" style="margin-bottom:12px">Tap a sample setup to look around, or start completely blank.</p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="welcomeLoadSampleBtn">Load Sample Garden</button>
+        <button type="button" class="btn" id="welcomeStartBlankBtn">Start Blank</button>
+      </div>
+    </div>
+
+    <!-- One-Tap Pool Test Strip Check -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Quick Test Strip Check</h2>
+          <p class="card-sub">Match your strip colors — no math needed.</p>
+        </div>
+      </div>
+
+      <div class="field" id="homeGardenSelectWrap" style="display:none">
+        <label for="stripGardenSelect">Garden</label>
+        <select id="stripGardenSelect" class="select"></select>
+      </div>
+
+      <div class="strip-label">pH Strip <span>Tap closest color</span></div>
+      <div class="swatch-grid" id="phSwatchGrid">
+        <button type="button" class="swatch-btn" data-ph="low">
+          <span class="swatch-pad" style="background:#F59E0B"></span>
+          <span class="swatch-name">Low / Acidic</span>
+          <span class="swatch-range">~5.5 – 6.0</span>
+        </button>
+        <button type="button" class="swatch-btn selected" data-ph="good">
+          <span class="swatch-pad" style="background:#22C55E"></span>
+          <span class="swatch-name">Just Right</span>
+          <span class="swatch-range">~6.0 – 7.0</span>
+        </button>
+        <button type="button" class="swatch-btn" data-ph="high">
+          <span class="swatch-pad" style="background:#E11D48"></span>
+          <span class="swatch-name">High / Alkaline</span>
+          <span class="swatch-range">~7.2 – 8.0</span>
+        </button>
+      </div>
+
+      <div class="strip-label">Nitrates Strip <span>Tap closest color</span></div>
+      <div class="swatch-grid" id="nitrateSwatchGrid">
+        <button type="button" class="swatch-btn" data-nitrate="low">
+          <span class="swatch-pad" style="background:#FDE047"></span>
+          <span class="swatch-name">Low / Hungry</span>
+          <span class="swatch-range">Pale yellow</span>
+        </button>
+        <button type="button" class="swatch-btn selected" data-nitrate="good">
+          <span class="swatch-pad" style="background:#F472B6"></span>
+          <span class="swatch-name">Good</span>
+          <span class="swatch-range">Soft pink</span>
+        </button>
+        <button type="button" class="swatch-btn" data-nitrate="high">
+          <span class="swatch-pad" style="background:#BE185D"></span>
+          <span class="swatch-name">High / Flush</span>
+          <span class="swatch-range">Deep pink</span>
+        </button>
+      </div>
+
+      <div id="stripFeedback" class="feedback-box feedback-good"></div>
+
+      <details class="quiet-details">
+        <summary>Optional note or exact pH number</summary>
+        <div class="form-row" style="margin-top:8px">
+          <div class="field" style="margin-bottom:0">
+            <label for="stripExactPh">Exact pH (optional)</label>
+            <input type="number" step="0.1" min="0" max="14" id="stripExactPh" class="input" placeholder="e.g. 6.5">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="stripNote">Note (optional)</label>
+            <input type="text" id="stripNote" class="input" placeholder="e.g. After adding water">
+          </div>
+        </div>
+      </details>
+
+      <button type="button" class="btn btn-primary" id="saveStripCheckBtn" style="width:100%">Save Strip Check</button>
+    </div>
+
+    <!-- Calm Recent Strip History -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Recent Strip Checks</h2>
+      </div>
+      <div id="homeStripHistory"></div>
+    </div>
+
+    <!-- Quick Tasks Preview -->
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Coming Up</h2>
+        <button type="button" class="btn btn-soft btn-sm" id="homeJumpTasksBtn">See All</button>
+      </div>
+      <div id="homeTasksPreview"></div>
+    </div>
+  </section>
+
+  <!-- GARDENS -->
+  <section id="view-gardens" class="view" aria-label="Gardens">
+    <div class="card">
+      <div class="card-head" style="margin-bottom:0">
+        <div>
+          <h2 class="card-title">My Gardens</h2>
+          <p class="card-sub">Plants, stage photos, check-in dates, strip checks, and harvests.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="addGardenBtn">+ Garden</button>
+      </div>
+    </div>
+    <div id="gardensList"></div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="view-tasks" class="view" aria-label="Tasks">
+    <div class="card">
+      <div class="cal-head">
+        <div style="display:flex; align-items:center; gap:6px">
+          <button type="button" class="icon-btn" style="width:36px;height:36px" id="calPrevBtn" aria-label="Previous month">‹</button>
+          <div class="cal-month" id="calMonthLabel"></div>
+          <button type="button" class="icon-btn" style="width:36px;height:36px" id="calNextBtn" aria-label="Next month">›</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="calTodayBtn">Today</button>
+      </div>
+      <div class="cal-weekdays" aria-hidden="true">
+        <div class="cal-wd">Sun</div><div class="cal-wd">Mon</div><div class="cal-wd">Tue</div>
+        <div class="cal-wd">Wed</div><div class="cal-wd">Thu</div><div class="cal-wd">Fri</div><div class="cal-wd">Sat</div>
+      </div>
+      <div class="cal-days" id="calDaysGrid"></div>
+      <div class="cal-legend">
+        <span><span class="cal-dot"></span>Task</span>
+        <span><span class="cal-dot stage"></span>~ Stage Check-In</span>
+        <span><span class="cal-dot done"></span>Done</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" id="tasksHeading">Tasks</h2>
+          <p class="card-sub" id="tasksSub">Tap a day above or add a reminder below.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="clearDateBtn" style="display:none">All Days</button>
+          <button type="button" class="btn btn-primary btn-sm" id="addTaskBtn">+ Task</button>
+        </div>
+      </div>
+      <div id="tasksList"></div>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section id="view-help" class="view" aria-label="Help">
+    <div class="card">
+      <h2 class="card-title">Quick Troubleshooting</h2>
+      <p class="card-sub" style="margin-bottom:12px">Tap what your plants look like for a quick, plain-English fix.</p>
+      <div id="helpProblemsList"></div>
+      <div id="helpAnswerBox" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Test Strip Cheat Sheet</h2>
+      <p class="card-sub" style="margin-bottom:10px">Everyday guide to reading your pool test strips.</p>
+
+      <div style="font-size:13px; font-weight:700; margin:8px 0 4px; color:var(--text)">pH (How acidic or alkaline the water is)</div>
+      <div class="cheat-row">
+        <span class="cheat-swatch" style="background:#F59E0B"></span>
+        <div>
+          <div style="font-size:14px; font-weight:700">Low / Acidic (~5.5 – 6.0)</div>
+          <div class="card-sub">Yellow-orange pad. Fine for a day, or add a splash of fresh tap water to nudge it up.</div>
+        </div>
+      </div>
+      <div class="cheat-row">
+        <span class="cheat-swatch" style="background:#22C55E"></span>
+        <div>
+          <div style="font-size:14px; font-weight:700">Just Right (~6.0 – 7.0)</div>
+          <div class="card-sub">Greenish-yellow sweet spot. Plants drink happily here — leave it alone!</div>
+        </div>
+      </div>
+      <div class="cheat-row">
+        <span class="cheat-swatch" style="background:#E11D48"></span>
+        <div>
+          <div style="font-size:14px; font-weight:700">High / Alkaline (~7.2 – 8.0)</div>
+          <div class="card-sub">Red/pink pad. Add a tiny splash of pH Down, wait a bit, and test again tomorrow.</div>
+        </div>
+      </div>
+
+      <div style="font-size:13px; font-weight:700; margin:16px 0 4px; color:var(--text)">Nitrates (How much food is in the water)</div>
+      <div class="cheat-row">
+        <span class="cheat-swatch" style="background:#FDE047"></span>
+        <div>
+          <div style="font-size:14px; font-weight:700">Low / Hungry</div>
+          <div class="card-sub">Very pale yellow pad. Time for a light feeding of plant food.</div>
+        </div>
+      </div>
+      <div class="cheat-row">
+        <span class="cheat-swatch" style="background:#F472B6"></span>
+        <div>
+          <div style="font-size:14px; font-weight:700">Good</div>
+          <div class="card-sub">Soft pink pad. Plants have plenty to eat — no feeding needed today.</div>
+        </div>
+      </div>
+      <div class="cheat-row">
+        <span class="cheat-swatch" style="background:#BE185D"></span>
+        <div>
+          <div style="font-size:14px; font-weight:700">High / Flush</div>
+          <div class="card-sub">Deep pink/magenta pad. Too rich! Swap in some plain fresh water to lighten it up.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Floating 4-tab Bottom Pill Navigation -->
+<nav class="bottom-nav-wrap" aria-label="Primary navigation">
+  <div class="bottom-nav">
+    <button type="button" class="nav-item active" data-view="home" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="nav-item" data-view="gardens">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22V12"/><path d="M12 12C12 7 7 3 2 3c0 5 4 9 10 9Z"/><path d="M12 12c0-5 5-9 10-9 0 5-4 9-10 9Z"/></svg>
+      <span>Gardens</span>
+    </button>
+    <button type="button" class="nav-item" data-view="tasks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Tasks</span>
+    </button>
+    <button type="button" class="nav-item" data-view="help">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span>Help</span>
+    </button>
+  </div>
+</nav>
+
+<!-- Reusable Modal -->
+<div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 class="modal-title" id="modalTitle">Modal</h3>
+      <button type="button" class="icon-btn" style="width:36px;height:36px" id="modalCloseBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot" id="modalFoot"></div>
+  </div>
+</div>
+
+<!-- Hidden File Inputs -->
+<input type="file" id="importFileInput" accept=".json,application/json,text/plain" class="sr-only">
+<input type="file" id="stageCameraInput" accept="image/*" capture="environment" class="sr-only">
+<input type="file" id="stageLibraryInput" accept="image/*" class="sr-only">
+
+<!-- Toast -->
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STORAGE_PREFIX = "hydroGrowPro_v1_";
+  const KEY_STATE = STORAGE_PREFIX + "simple_state";
+  const KEY_THEME = STORAGE_PREFIX + "theme";
+
+  const PH_INFO = {
+    low:  { label: "Low / Acidic", range: "~5.5–6.0", color: "#F59E0B", badge: "badge-warn" },
+    good: { label: "Just Right",   range: "~6.0–7.0", color: "#22C55E", badge: "badge-good" },
+    high: { label: "High / Alkaline", range: "~7.2–8.0", color: "#E11D48", badge: "badge-high" }
+  };
+
+  const NITRATE_INFO = {
+    low:  { label: "Low / Hungry", color: "#FDE047", badge: "badge-warn" },
+    good: { label: "Good",         color: "#F472B6", badge: "badge-good" },
+    high: { label: "High / Flush", color: "#BE185D", badge: "badge-high" }
+  };
+
+  const STAGES = [
+    { id: "seed", label: "Seed", short: "Seed" },
+    { id: "growing", label: "Growing", short: "Growing" },
+    { id: "blooming", label: "Blooming", short: "Blooming" },
+    { id: "ready", label: "Ready to Pick", short: "Ready" }
+  ];
+
+  // Plant presets with realistic approximate check-in day counts from Planted Date
+  const PLANT_PRESETS = {
+    lettuce:         { name: "Lettuce",         seedEnd: 7,  growingCheck: 21, bloomCheck: null, harvestReady: 42 },
+    spinach:         { name: "Spinach",         seedEnd: 8,  growingCheck: 20, bloomCheck: null, harvestReady: 40 },
+    basil:           { name: "Basil",           seedEnd: 7,  growingCheck: 18, bloomCheck: null, harvestReady: 35 },
+    mint:            { name: "Mint",            seedEnd: 10, growingCheck: 22, bloomCheck: null, harvestReady: 45 },
+    cilantro:        { name: "Cilantro",        seedEnd: 10, growingCheck: 20, bloomCheck: null, harvestReady: 35 },
+    cherry_tomatoes: { name: "Cherry Tomatoes", seedEnd: 8,  growingCheck: 28, bloomCheck: 45,   harvestReady: 70 },
+    peppers:         { name: "Peppers",         seedEnd: 12, growingCheck: 35, bloomCheck: 55,   harvestReady: 85 },
+    strawberries:    { name: "Strawberries",    seedEnd: 14, growingCheck: 30, bloomCheck: 45,   harvestReady: 65 },
+    cucumbers:       { name: "Cucumbers",       seedEnd: 7,  growingCheck: 24, bloomCheck: 38,   harvestReady: 60 },
+    radishes:        { name: "Radishes",        seedEnd: 4,  growingCheck: 14, bloomCheck: null, harvestReady: 28 },
+    other:           { name: "Herbs / Other",   seedEnd: 7,  growingCheck: 21, bloomCheck: null, harvestReady: 45 }
+  };
+
+  const MILESTONE_LABELS = {
+    seedEnd:      "~ End Seed",
+    growingCheck: "~ Growing Check",
+    bloomCheck:   "~ Blooming Check",
+    harvestReady: "~ Check Harvest"
+  };
+
+  const PROBLEMS = [
+    {
+      id: "yellow",
+      title: "Yellow leaves",
+      answer: "Usually means the plants are hungry or the water pH drifted too high. Dip a test strip — if nitrates look pale yellow, give a light feeding.",
+      taskTitle: "Dip test strip & check feeding for yellow leaves"
+    },
+    {
+      id: "crispy",
+      title: "Crispy tips",
+      answer: "Often too much plant food or dry warm air blowing right on the leaves. Top off with plain fresh water and check your nitrates strip.",
+      taskTitle: "Top off with fresh water for crispy leaf tips"
+    },
+    {
+      id: "drooping",
+      title: "Drooping",
+      answer: "Check that roots are getting water and air — low water level or warm stagnant water makes leaves wilt fast. Top off with cool fresh water.",
+      taskTitle: "Check water level & air flow for drooping plants"
+    },
+    {
+      id: "slow",
+      title: "Slow growth",
+      answer: "Usually low light, cool room temps, or hungry water. Make sure your light is on about 14 hours a day and check your nitrates strip.",
+      taskTitle: "Check light timer & nitrates strip for slow growth"
+    },
+    {
+      id: "algae",
+      title: "Algae",
+      answer: "Green slime happens when room light sneaks into the water. Wipe the tank clean, refill fresh water, and cover any clear gaps or lids.",
+      taskTitle: "Wipe tank clean & cover light leaks for algae"
+    }
+  ];
+
+  // Safe local dates (zero UTC ISO slice bugs)
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function todayLocalStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+  function addDaysLocal(str, delta) {
+    if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return todayLocalStr();
+    const [y, m, d] = str.split("-").map(Number);
+    const dt = new Date(y, m - 1, d + Number(delta || 0));
+    return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+  }
+  function formatShortDate(str) {
+    if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return "";
+    const [y, m, d] = str.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  function uid(prefix) {
+    return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+  }
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function lsGet(k, fb) {
+    try { const v = localStorage.getItem(k); return v == null ? fb : v; } catch (e) { return fb; }
+  }
+  function lsSet(k, v) {
+    try {
+      localStorage.setItem(k, v);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function computeMilestones(plantedDate, dayCounts) {
+    const base = (plantedDate && /^\d{4}-\d{2}-\d{2}$/.test(plantedDate)) ? plantedDate : todayLocalStr();
+    const out = [];
+    if (dayCounts && Number(dayCounts.seedEnd) > 0) {
+      out.push({ key: "seedEnd", days: Number(dayCounts.seedEnd), date: addDaysLocal(base, dayCounts.seedEnd), label: MILESTONE_LABELS.seedEnd });
+    }
+    if (dayCounts && Number(dayCounts.growingCheck) > 0) {
+      out.push({ key: "growingCheck", days: Number(dayCounts.growingCheck), date: addDaysLocal(base, dayCounts.growingCheck), label: MILESTONE_LABELS.growingCheck });
+    }
+    if (dayCounts && dayCounts.bloomCheck != null && Number(dayCounts.bloomCheck) > 0) {
+      out.push({ key: "bloomCheck", days: Number(dayCounts.bloomCheck), date: addDaysLocal(base, dayCounts.bloomCheck), label: MILESTONE_LABELS.bloomCheck });
+    }
+    if (dayCounts && Number(dayCounts.harvestReady) > 0) {
+      out.push({ key: "harvestReady", days: Number(dayCounts.harvestReady), date: addDaysLocal(base, dayCounts.harvestReady), label: MILESTONE_LABELS.harvestReady });
+    }
+    return out;
+  }
+
+  function syncPlantStageTasks(plant) {
+    if (!plant) return;
+    if (!plant.addStageDates || !plant.plantedDate || !plant.stageDays) {
+      // Remove linked auto stage tasks if user turned the toggle off
+      state.tasks = state.tasks.filter((t) => !(t.isAutoStage && t.plantId === plant.id));
+      return;
+    }
+    const milestones = computeMilestones(plant.plantedDate, plant.stageDays);
+    const activeKeys = new Set(milestones.map((m) => m.key));
+
+    // Remove obsolete auto stage tasks for this plant (e.g. blooming removed when switching to lettuce)
+    state.tasks = state.tasks.filter((t) => {
+      if (t.isAutoStage && t.plantId === plant.id && !activeKeys.has(t.stageKey)) return false;
+      return true;
+    });
+
+    // Update existing in place (preserving done state!) or add missing
+    milestones.forEach((m) => {
+      const existing = state.tasks.find((t) => t.isAutoStage && t.plantId === plant.id && t.stageKey === m.key);
+      const title = `${m.label}: ${plant.name}`;
+      if (existing) {
+        existing.title = title;
+        existing.dueDate = m.date;
+        existing.gardenId = plant.gardenId;
+      } else {
+        state.tasks.push({
+          id: uid("t"),
+          gardenId: plant.gardenId,
+          plantId: plant.id,
+          stageKey: m.key,
+          isAutoStage: true,
+          title,
+          dueDate: m.date,
+          done: false
+        });
+      }
+    });
+  }
+
+  function blankState() {
+    return { gardens: [], plants: [], checks: [], harvests: [], tasks: [], started: false };
+  }
+
+  function buildSampleState() {
+    const t = todayLocalStr();
+    const s = {
+      gardens: [
+        { id: "g_tower", name: "Patio Tower", type: "Outdoor" },
+        { id: "g_herbs", name: "Kitchen Herbs", type: "Indoor" }
+      ],
+      plants: [
+        {
+          id: "p_1",
+          gardenId: "g_tower",
+          name: "Lettuce",
+          preset: "lettuce",
+          plantedDate: addDaysLocal(t, -10),
+          stage: "growing",
+          stageDays: { seedEnd: 7, growingCheck: 21, bloomCheck: null, harvestReady: 42 },
+          addStageDates: true,
+          stagePhotos: {}
+        },
+        {
+          id: "p_2",
+          gardenId: "g_tower",
+          name: "Cherry Tomatoes",
+          preset: "cherry_tomatoes",
+          plantedDate: addDaysLocal(t, -14),
+          stage: "growing",
+          stageDays: { seedEnd: 8, growingCheck: 28, bloomCheck: 45, harvestReady: 70 },
+          addStageDates: true,
+          stagePhotos: {}
+        },
+        {
+          id: "p_3",
+          gardenId: "g_herbs",
+          name: "Basil",
+          preset: "basil",
+          plantedDate: addDaysLocal(t, -22),
+          stage: "ready",
+          stageDays: { seedEnd: 7, growingCheck: 18, bloomCheck: null, harvestReady: 35 },
+          addStageDates: true,
+          stagePhotos: {}
+        }
+      ],
+      checks: [
+        { id: "c_1", gardenId: "g_tower", date: addDaysLocal(t, -5), ph: "good", nitrate: "good", exactPh: "", note: "Fresh top-off" },
+        { id: "c_2", gardenId: "g_herbs", date: addDaysLocal(t, -2), ph: "high", nitrate: "good", exactPh: "7.4", note: "Added a splash of pH Down" },
+        { id: "c_3", gardenId: "g_tower", date: t, ph: "good", nitrate: "low", exactPh: "", note: "Time for a light feeding" }
+      ],
+      harvests: [
+        { id: "h_1", gardenId: "g_herbs", plantName: "Basil", date: addDaysLocal(t, -3), amount: "a handful of basil", note: "Super fragrant" }
+      ],
+      tasks: [
+        { id: "t_1", gardenId: "g_herbs", title: "Recheck Kitchen Herbs pH strip", dueDate: t, done: false },
+        { id: "t_2", gardenId: "g_tower", title: "Top off Patio Tower with fresh water", dueDate: addDaysLocal(t, 2), done: false }
+      ],
+      started: true
+    };
+    // Populate linked auto stage check-ins for sample plants
+    const oldState = state;
+    state = s;
+    s.plants.forEach((p) => syncPlantStageTasks(p));
+    state = oldState;
+    return s;
+  }
+
+  function getStripFeedback(ph, nitrate) {
+    if (ph === "good" && nitrate === "good") {
+      return { cls: "feedback-good", text: "Looks good! No changes needed." };
+    }
+    const msgs = [];
+    if (ph === "low") msgs.push("pH is a bit low — add a splash of fresh tap water and recheck tomorrow.");
+    else if (ph === "high") msgs.push("pH is a bit high — add a small splash of pH Down or fresh water and recheck tomorrow.");
+    if (nitrate === "low") msgs.push("Nitrates look low — plants are hungry for a light feeding.");
+    else if (nitrate === "high") msgs.push("Nitrates look high — swap in some plain fresh water to flush it down.");
+    const isHigh = ph === "high" || nitrate === "high";
+    return { cls: isHigh ? "feedback-high" : "feedback-warn", text: msgs.join(" ") };
+  }
+
+  let state = loadState();
+  let activeView = "home";
+  let selPh = "good";
+  let selNitrate = "good";
+  let selProblemId = "yellow";
+  let importMode = "merge";
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth();
+  let selectedDate = null;
+  let pendingPhotoTarget = null; // { plantId, stageId }
+
+  function loadState() {
+    const raw = lsGet(KEY_STATE, null);
+    if (!raw) return blankState();
+    try {
+      const p = JSON.parse(raw);
+      return {
+        gardens: Array.isArray(p.gardens) ? p.gardens : [],
+        plants: Array.isArray(p.plants) ? p.plants.map((pl) => ({
+          ...pl,
+          stagePhotos: pl.stagePhotos && typeof pl.stagePhotos === "object" ? pl.stagePhotos : {}
+        })) : [],
+        checks: Array.isArray(p.checks) ? p.checks : [],
+        harvests: Array.isArray(p.harvests) ? p.harvests : [],
+        tasks: Array.isArray(p.tasks) ? p.tasks : [],
+        started: Boolean(p.started)
+      };
+    } catch (e) {
+      return blankState();
+    }
+  }
+
+  function saveState() {
+    const ok = lsSet(KEY_STATE, JSON.stringify(state));
+    if (!ok) {
+      showToast("Storage is getting full — try removing an older photo or exporting a backup.");
+    }
+    return ok;
+  }
+
+  function applyTheme(t) {
+    const theme = t === "dark" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    lsSet(KEY_THEME, theme);
+  }
+
+  function showToast(msg) {
+    const wrap = document.getElementById("toastWrap");
+    const el = document.createElement("div");
+    el.className = "toast";
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.22s"; setTimeout(() => el.remove(), 240); }, 2500);
+  }
+
+  // Modal helpers (zero native alert/confirm/prompt)
+  const modalOverlay = document.getElementById("modalOverlay");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+  const modalFoot = document.getElementById("modalFoot");
+
+  function openModal(title, bodyHtml, footHtml) {
+    modalTitle.textContent = title;
+    modalBody.innerHTML = bodyHtml;
+    modalFoot.innerHTML = footHtml || "";
+    modalOverlay.classList.add("open");
+  }
+  function closeModal() { modalOverlay.classList.remove("open"); }
+  document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+  modalOverlay.addEventListener("click", (e) => { if (e.target === modalOverlay) closeModal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && modalOverlay.classList.contains("open")) closeModal(); });
+
+  function openConfirm(title, msg, okLabel, onOk) {
+    openModal(
+      title,
+      `<p style="margin:0; font-size:14px; line-height:1.5; color:var(--text-muted)">${esc(msg)}</p>`,
+      `<button type="button" class="btn" id="cCancel">Cancel</button>
+       <button type="button" class="btn btn-danger" id="cOk">${esc(okLabel)}</button>`
+    );
+    document.getElementById("cCancel").addEventListener("click", closeModal);
+    document.getElementById("cOk").addEventListener("click", () => { closeModal(); onOk(); });
+  }
+
+  // Client-side image compression via canvas (max 600px wide, JPEG 0.65)
+  function compressImageFile(file, maxWidth, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Read failed"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Image decode failed"));
+        img.onload = () => {
+          const mw = maxWidth || 600;
+          const q = quality || 0.65;
+          let w = img.naturalWidth || img.width || mw;
+          let h = img.naturalHeight || img.height || mw;
+          if (w > mw) {
+            h = Math.round(h * (mw / w));
+            w = mw;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", q));
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function saveStagePhoto(plantId, stageId, dataUrl) {
+    const p = state.plants.find((x) => x.id === plantId);
+    if (!p) return false;
+    if (!p.stagePhotos || typeof p.stagePhotos !== "object") p.stagePhotos = {};
+    const prev = p.stagePhotos[stageId];
+    p.stagePhotos[stageId] = { dataUrl, date: todayLocalStr() };
+    const saved = saveState();
+    if (!saved) {
+      // Gracefully revert photo only so text data stays intact
+      if (prev) p.stagePhotos[stageId] = prev;
+      else delete p.stagePhotos[stageId];
+      return false;
+    }
+    return true;
+  }
+
+  function deleteStagePhoto(plantId, stageId) {
+    const p = state.plants.find((x) => x.id === plantId);
+    if (!p || !p.stagePhotos) return;
+    delete p.stagePhotos[stageId];
+    saveState();
+  }
+
+  // View Switching
+  function switchView(name) {
+    activeView = name;
+    document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${name}`));
+    document.querySelectorAll(".nav-item").forEach((b) => {
+      const act = b.dataset.view === name;
+      b.classList.toggle("active", act);
+      if (act) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Home rendering
+  function renderStripPicker() {
+    document.querySelectorAll("#phSwatchGrid .swatch-btn").forEach((b) => b.classList.toggle("selected", b.dataset.ph === selPh));
+    document.querySelectorAll("#nitrateSwatchGrid .swatch-btn").forEach((b) => b.classList.toggle("selected", b.dataset.nitrate === selNitrate));
+    const fb = getStripFeedback(selPh, selNitrate);
+    const box = document.getElementById("stripFeedback");
+    box.className = `feedback-box ${fb.cls}`;
+    box.textContent = fb.text;
+  }
+
+  function renderCheckRow(c) {
+    const ph = PH_INFO[c.ph] || PH_INFO.good;
+    const nt = NITRATE_INFO[c.nitrate] || NITRATE_INFO.good;
+    const g = state.gardens.find((x) => x.id === c.gardenId);
+    return `
+      <div class="row-item">
+        <div class="row-main">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:3px">
+            <span class="badge ${ph.badge}">pH: ${esc(ph.label)}${c.exactPh ? ` (${esc(c.exactPh)})` : ""}</span>
+            <span class="badge ${nt.badge}">Nitrates: ${esc(nt.label)}</span>
+          </div>
+          <div class="row-sub">${esc(formatShortDate(c.date))}${g ? ` · ${esc(g.name)}` : ""}${c.note ? ` · ${esc(c.note)}` : ""}</div>
+        </div>
+      </div>`;
+  }
+
+  function renderHome() {
+    document.getElementById("welcomeCard").style.display = (state.gardens.length === 0 && !state.started) ? "block" : "none";
+
+    const selWrap = document.getElementById("homeGardenSelectWrap");
+    const selEl = document.getElementById("stripGardenSelect");
+    if (state.gardens.length > 0) {
+      selWrap.style.display = "block";
+      const prev = selEl.value;
+      selEl.innerHTML = state.gardens.map((g) => `<option value="${esc(g.id)}">${esc(g.name)} (${esc(g.type)})</option>`).join("");
+      if (state.gardens.some((g) => g.id === prev)) selEl.value = prev;
+    } else {
+      selWrap.style.display = "none";
+    }
+
+    renderStripPicker();
+
+    const histEl = document.getElementById("homeStripHistory");
+    const recent = state.checks.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+    if (!recent.length) {
+      histEl.innerHTML = `<p class="card-sub">No strip checks yet. Tap the colors above and hit Save!</p>`;
+    } else {
+      histEl.innerHTML = recent.map(renderCheckRow).join("");
+    }
+
+    const tEl = document.getElementById("homeTasksPreview");
+    const open = state.tasks.filter((t) => !t.done).sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999")).slice(0, 4);
+    if (!open.length) {
+      tEl.innerHTML = `<p class="card-sub">All caught up! Nothing due right now.</p>`;
+    } else {
+      tEl.innerHTML = open.map(renderTaskRow).join("");
+      bindTaskRows(tEl);
+    }
+  }
+
+  // Gardens rendering
+  function renderGardens() {
+    const list = document.getElementById("gardensList");
+    if (!state.gardens.length) {
+      list.innerHTML = `
+        <div class="card">
+          <div class="empty">
+            <div class="empty-title">No gardens yet</div>
+            <p class="empty-sub">Add an indoor, outdoor, or greenhouse spot to track your plants, photos, and strip checks.</p>
+            <button type="button" class="btn btn-primary btn-sm" id="emptyAddGardenBtn">+ Add Garden</button>
+          </div>
+        </div>`;
+      document.getElementById("emptyAddGardenBtn").addEventListener("click", openAddGardenModal);
+      return;
+    }
+
+    list.innerHTML = state.gardens.map((g) => {
+      const plants = state.plants.filter((p) => p.gardenId === g.id);
+      const checks = state.checks.filter((c) => c.gardenId === g.id).sort((a, b) => b.date.localeCompare(a.date));
+      const latest = checks[0] || null;
+      const harvests = state.harvests.filter((h) => h.gardenId === g.id).sort((a, b) => b.date.localeCompare(a.date));
+
+      const plantsHtml = plants.length ? plants.map((p) => {
+        const photos = p.stagePhotos || {};
+        const ms = (p.plantedDate && p.stageDays) ? computeMilestones(p.plantedDate, p.stageDays) : [];
+        const msHtml = ms.length ? `
+          <div class="milestone-strip">
+            ${ms.map((m) => `<span class="milestone-pill">${esc(m.label)}: ${esc(formatShortDate(m.date))}</span>`).join("")}
+          </div>` : "";
+
+        return `
+        <div class="row-item" style="flex-direction:column; align-items:stretch; gap:4px">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px">
+            <div>
+              <div class="row-title">${esc(p.name)}</div>
+              ${p.plantedDate ? `<div class="row-sub">Planted ${esc(formatShortDate(p.plantedDate))}</div>` : ""}
+            </div>
+            <div class="btn-row" style="gap:5px">
+              <button type="button" class="btn btn-xs" data-edit-plant="${esc(p.id)}">Edit</button>
+              <button type="button" class="btn btn-soft btn-xs" data-hv-plant="${esc(p.id)}">Harvest</button>
+              <button type="button" class="btn btn-danger btn-xs" data-del-plant="${esc(p.id)}" aria-label="Remove plant">✕</button>
+            </div>
+          </div>
+
+          <div class="stage-row">
+            ${STAGES.map((st) => `<button type="button" class="stage-btn ${p.stage === st.id ? "active" : ""}" data-stage-plant="${esc(p.id)}" data-stage="${st.id}">${esc(st.label)}</button>`).join("")}
+          </div>
+
+          ${msHtml}
+
+          <div class="photo-timeline-label">
+            <span>Stage Photos (tap to add or view)</span>
+          </div>
+          <div class="photo-strip">
+            ${STAGES.map((st) => {
+              const ph = photos[st.id];
+              if (ph && ph.dataUrl) {
+                return `<button type="button" class="photo-slot has-photo" data-photo-plant="${esc(p.id)}" data-photo-stage="${st.id}" aria-label="${esc(st.label)} photo for ${esc(p.name)}">
+                  <img src="${ph.dataUrl}" alt="${esc(p.name)} ${esc(st.label)}">
+                  <span class="photo-slot-cap">${esc(st.short)}</span>
+                </button>`;
+              }
+              return `<button type="button" class="photo-slot" data-photo-plant="${esc(p.id)}" data-photo-stage="${st.id}" aria-label="Add ${esc(st.label)} photo for ${esc(p.name)}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <span class="photo-slot-empty-cap">${esc(st.short)}</span>
+              </button>`;
+            }).join("")}
+          </div>
+        </div>`;
+      }).join("") : `<p class="card-sub" style="margin-bottom:8px">No plants added yet.</p>`;
+
+      const latestHtml = latest ? `
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px">
+          <span class="badge ${(PH_INFO[latest.ph] || PH_INFO.good).badge}">pH: ${esc((PH_INFO[latest.ph] || PH_INFO.good).label)}</span>
+          <span class="badge ${(NITRATE_INFO[latest.nitrate] || NITRATE_INFO.good).badge}">Nitrates: ${esc((NITRATE_INFO[latest.nitrate] || NITRATE_INFO.good).label)}</span>
+          <span class="badge badge-neutral">${esc(formatShortDate(latest.date))}</span>
+        </div>` : `<p class="card-sub" style="margin-bottom:10px">No strip check yet.</p>`;
+
+      const hvHtml = harvests.length ? `
+        <div style="margin-top:10px">
+          <div style="font-size:12px; font-weight:700; color:var(--text-subtle); margin-bottom:6px">Recent Harvests</div>
+          ${harvests.slice(0, 3).map((h) => `
+            <div class="row-item" style="padding:8px 11px">
+              <div class="row-main">
+                <div class="row-title" style="font-size:13px">${esc(h.amount || "Harvest")}${h.plantName ? ` · ${esc(h.plantName)}` : ""}</div>
+                <div class="row-sub">${esc(formatShortDate(h.date))}${h.note ? ` · ${esc(h.note)}` : ""}</div>
+              </div>
+            </div>`).join("")}
+        </div>` : "";
+
+      return `
+        <article class="card">
+          <div class="card-head" style="margin-bottom:8px">
+            <div>
+              <h3 class="card-title">${esc(g.name)}</h3>
+              <p class="card-sub">${esc(g.type)}</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-strip-garden="${esc(g.id)}">Check Strip</button>
+          </div>
+          ${latestHtml}
+          <div style="margin-bottom:8px">${plantsHtml}</div>
+          ${hvHtml}
+          <div class="btn-row" style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border)">
+            <button type="button" class="btn btn-soft btn-sm" data-add-plant="${esc(g.id)}">+ Plant</button>
+            <button type="button" class="btn btn-sm" data-log-harvest="${esc(g.id)}">+ Harvest</button>
+            <button type="button" class="btn btn-danger btn-sm" data-del-garden="${esc(g.id)}">Delete</button>
+          </div>
+        </article>`;
+    }).join("");
+
+    list.querySelectorAll("[data-strip-garden]").forEach((b) => b.addEventListener("click", () => openStripModal(b.dataset.stripGarden)));
+    list.querySelectorAll("[data-add-plant]").forEach((b) => b.addEventListener("click", () => openPlantModal(b.dataset.addPlant, null)));
+    list.querySelectorAll("[data-edit-plant]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const p = state.plants.find((x) => x.id === b.dataset.editPlant);
+        if (p) openPlantModal(p.gardenId, p);
+      });
+    });
+    list.querySelectorAll("[data-log-harvest]").forEach((b) => b.addEventListener("click", () => openHarvestModal(b.dataset.logHarvest, "")));
+    list.querySelectorAll("[data-hv-plant]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const p = state.plants.find((x) => x.id === b.dataset.hvPlant);
+        if (p) openHarvestModal(p.gardenId, p.name);
+      });
+    });
+    list.querySelectorAll("[data-stage-plant]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const p = state.plants.find((x) => x.id === b.dataset.stagePlant);
+        if (!p) return;
+        p.stage = b.dataset.stage;
+        saveState();
+        renderGardens();
+        showToast(`${p.name}: ${STAGES.find((s) => s.id === p.stage).label}`);
+      });
+    });
+    list.querySelectorAll("[data-photo-plant]").forEach((b) => {
+      b.addEventListener("click", () => openStagePhotoModal(b.dataset.photoPlant, b.dataset.photoStage));
+    });
+    list.querySelectorAll("[data-del-plant]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const p = state.plants.find((x) => x.id === b.dataset.delPlant);
+        if (!p) return;
+        openConfirm("Remove plant?", `Remove "${p.name}", its stage photos, and its auto check-in reminders?`, "Remove", () => {
+          state.plants = state.plants.filter((x) => x.id !== p.id);
+          state.tasks = state.tasks.filter((t) => !(t.isAutoStage && t.plantId === p.id));
+          saveState();
+          renderAll();
+        });
+      });
+    });
+    list.querySelectorAll("[data-del-garden]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const g = state.gardens.find((x) => x.id === b.dataset.delGarden);
+        if (!g) return;
+        openConfirm("Delete garden?", `Delete "${g.name}" and its plants, photos, and strip checks?`, "Delete", () => {
+          const pIds = new Set(state.plants.filter((p) => p.gardenId === g.id).map((p) => p.id));
+          state.gardens = state.gardens.filter((x) => x.id !== g.id);
+          state.plants = state.plants.filter((x) => x.gardenId !== g.id);
+          state.checks = state.checks.filter((x) => x.gardenId !== g.id);
+          state.harvests = state.harvests.filter((x) => x.gardenId !== g.id);
+          state.tasks = state.tasks.filter((t) => !(t.isAutoStage && pIds.has(t.plantId)));
+          saveState();
+          renderAll();
+        });
+      });
+    });
+  }
+
+  // Stage Photo Modal (View larger + Take Photo + Choose from Library + Delete)
+  function openStagePhotoModal(plantId, stageId) {
+    const p = state.plants.find((x) => x.id === plantId);
+    if (!p) return;
+    const st = STAGES.find((s) => s.id === stageId) || STAGES[0];
+    const photo = p.stagePhotos && p.stagePhotos[stageId];
+    const body = photo && photo.dataUrl
+      ? `<img class="photo-preview-img" src="${photo.dataUrl}" alt="${esc(p.name)} ${esc(st.label)}">
+         <div class="card-sub" style="margin-bottom:12px">Saved ${esc(formatShortDate(photo.date || todayLocalStr()))} · Compressed to stay light on your device.</div>
+         <div class="btn-row">
+           <button type="button" class="btn btn-primary btn-sm" id="phTakeBtn">Take New Photo</button>
+           <button type="button" class="btn btn-soft btn-sm" id="phLibBtn">Choose from Library</button>
+           <button type="button" class="btn btn-danger btn-sm" id="phDelBtn">Delete Photo</button>
+         </div>`
+      : `<div class="empty" style="margin-bottom:12px">
+           <div class="empty-title">No ${esc(st.label)} photo yet</div>
+           <p class="empty-sub">Snap a quick photo or pick one from your library to track ${esc(p.name)} over time.</p>
+         </div>
+         <div class="btn-row" style="justify-content:center">
+           <button type="button" class="btn btn-primary" id="phTakeBtn">Take Photo</button>
+           <button type="button" class="btn btn-soft" id="phLibBtn">Choose from Library</button>
+         </div>`;
+
+    openModal(`${p.name} — ${st.label}`, body, `<button type="button" class="btn" id="phCloseBtn">Done</button>`);
+    document.getElementById("phCloseBtn").addEventListener("click", closeModal);
+    document.getElementById("phTakeBtn").addEventListener("click", () => {
+      pendingPhotoTarget = { plantId, stageId };
+      document.getElementById("stageCameraInput").click();
+    });
+    document.getElementById("phLibBtn").addEventListener("click", () => {
+      pendingPhotoTarget = { plantId, stageId };
+      document.getElementById("stageLibraryInput").click();
+    });
+    const delBtn = document.getElementById("phDelBtn");
+    if (delBtn) {
+      delBtn.addEventListener("click", () => {
+        deleteStagePhoto(plantId, stageId);
+        closeModal();
+        renderGardens();
+        showToast("Photo removed");
+      });
+    }
+  }
+
+  // Tasks & Calendar
+  function renderCalendar() {
+    const first = new Date(calYear, calMonth, 1);
+    document.getElementById("calMonthLabel").textContent = first.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const startDay = first.getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const prevDays = new Date(calYear, calMonth, 0).getDate();
+    const today = todayLocalStr();
+
+    const cells = [];
+    for (let i = 0; i < startDay; i++) {
+      const d = prevDays - startDay + 1 + i;
+      const dt = new Date(calYear, calMonth - 1, d);
+      cells.push({ dateStr: `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`, day: d, other: true });
+    }
+    for (let d = 1; d <= daysInMonth; d++) {
+      cells.push({ dateStr: `${calYear}-${pad2(calMonth + 1)}-${pad2(d)}`, day: d, other: false });
+    }
+    while (cells.length % 7 !== 0) {
+      const d = cells.length - (startDay + daysInMonth) + 1;
+      const dt = new Date(calYear, calMonth + 1, d);
+      cells.push({ dateStr: `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`, day: d, other: true });
+    }
+
+    const grid = document.getElementById("calDaysGrid");
+    grid.innerHTML = cells.map((c) => {
+      const dtTasks = state.tasks.filter((t) => t.dueDate === c.dateStr);
+      const dots = dtTasks.slice(0, 3).map((t) => {
+        const cls = t.done ? "done" : t.isAutoStage ? "stage" : "";
+        return `<span class="cal-dot ${cls}"></span>`;
+      }).join("");
+      const cls = ["cal-day", c.other ? "other" : "", c.dateStr === today ? "today" : "", selectedDate === c.dateStr ? "selected" : ""].filter(Boolean).join(" ");
+      return `<button type="button" class="${cls}" data-cal-day="${c.dateStr}"><span>${c.day}</span>${dots ? `<span class="cal-dots">${dots}</span>` : ""}</button>`;
+    }).join("");
+
+    grid.querySelectorAll("[data-cal-day]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = btn.dataset.calDay;
+        selectedDate = selectedDate === d ? null : d;
+        renderCalendar();
+        renderTasksList();
+      });
+    });
+  }
+
+  function renderTaskRow(t) {
+    const g = state.gardens.find((x) => x.id === t.gardenId);
+    const today = todayLocalStr();
+    const isOverdue = !t.done && t.dueDate && t.dueDate < today;
+    return `
+      <div class="row-item">
+        <button type="button" class="task-check ${t.done ? "checked" : ""}" data-toggle-task="${esc(t.id)}" aria-label="Toggle task">${t.done ? "✓" : ""}</button>
+        <div class="row-main">
+          <div class="row-title ${t.done ? "task-done" : ""}" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span>${esc(t.title)}</span>
+            ${t.isAutoStage ? `<span class="badge badge-stage" style="padding:1px 7px;font-size:10px">Approx</span>` : ""}
+          </div>
+          <div class="row-sub">${t.dueDate ? esc(formatShortDate(t.dueDate)) : "Any day"}${isOverdue ? " · Overdue" : ""}${g ? ` · ${esc(g.name)}` : ""}</div>
+        </div>
+        <div class="btn-row" style="gap:4px;flex-wrap:nowrap">
+          <button type="button" class="btn btn-xs" data-resched-task="${esc(t.id)}" aria-label="Reschedule task">Date</button>
+          <button type="button" class="btn btn-danger btn-xs" data-del-task="${esc(t.id)}" aria-label="Delete task">✕</button>
+        </div>
+      </div>`;
+  }
+
+  function bindTaskRows(container) {
+    container.querySelectorAll("[data-toggle-task]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const t = state.tasks.find((x) => x.id === b.dataset.toggleTask);
+        if (!t) return;
+        t.done = !t.done;
+        saveState();
+        renderAll();
+      });
+    });
+    container.querySelectorAll("[data-resched-task]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const t = state.tasks.find((x) => x.id === b.dataset.reschedTask);
+        if (!t) return;
+        openModal(
+          "Move Task Date",
+          `<div class="field"><label for="mResDate">${esc(t.title)}</label><input id="mResDate" type="date" class="input" value="${esc(t.dueDate || todayLocalStr())}"></div>`,
+          `<button type="button" class="btn" id="mCancel">Cancel</button>
+           <button type="button" class="btn btn-primary" id="mSave">Save Date</button>`
+        );
+        document.getElementById("mCancel").addEventListener("click", closeModal);
+        document.getElementById("mSave").addEventListener("click", () => {
+          t.dueDate = document.getElementById("mResDate").value || t.dueDate;
+          saveState();
+          closeModal();
+          renderAll();
+          showToast("Task date updated");
+        });
+      });
+    });
+    container.querySelectorAll("[data-del-task]").forEach((b) => {
+      b.addEventListener("click", () => {
+        state.tasks = state.tasks.filter((x) => x.id !== b.dataset.delTask);
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  function renderTasksList() {
+    document.getElementById("tasksHeading").textContent = selectedDate ? formatShortDate(selectedDate) : "Tasks";
+    document.getElementById("clearDateBtn").style.display = selectedDate ? "inline-flex" : "none";
+    let list = state.tasks.slice();
+    if (selectedDate) list = list.filter((t) => t.dueDate === selectedDate);
+    list.sort((a, b) => Number(a.done) - Number(b.done) || (a.dueDate || "9999").localeCompare(b.dueDate || "9999"));
+    const wrap = document.getElementById("tasksList");
+    if (!list.length) {
+      wrap.innerHTML = `<div class="empty"><div class="empty-title">No tasks here</div><p class="empty-sub">Add a reminder or add a plant with stage check-in dates enabled.</p><button type="button" class="btn btn-primary btn-sm" id="emptyAddTaskBtn">+ Add Task</button></div>`;
+      document.getElementById("emptyAddTaskBtn").addEventListener("click", () => openAddTaskModal(selectedDate || todayLocalStr()));
+      return;
+    }
+    wrap.innerHTML = list.map(renderTaskRow).join("");
+    bindTaskRows(wrap);
+  }
+
+  // Help rendering
+  function renderHelp() {
+    const pWrap = document.getElementById("helpProblemsList");
+    pWrap.innerHTML = PROBLEMS.map((p) => `
+      <button type="button" class="prob-btn ${selProblemId === p.id ? "active" : ""}" data-prob="${esc(p.id)}">
+        <span>${esc(p.title)}</span>
+        <span aria-hidden="true">${selProblemId === p.id ? "▾" : "›"}</span>
+      </button>`).join("");
+    pWrap.querySelectorAll("[data-prob]").forEach((b) => {
+      b.addEventListener("click", () => { selProblemId = b.dataset.prob; renderHelp(); });
+    });
+    const cur = PROBLEMS.find((p) => p.id === selProblemId) || PROBLEMS[0];
+    document.getElementById("helpAnswerBox").innerHTML = `
+      <div class="feedback-box feedback-good" style="margin-bottom:0">
+        <div style="font-weight:700; margin-bottom:4px">${esc(cur.title)}</div>
+        <div style="margin-bottom:10px">${esc(cur.answer)}</div>
+        <button type="button" class="btn btn-primary btn-sm" id="addProbTaskBtn">+ Add Reminder</button>
+      </div>`;
+    document.getElementById("addProbTaskBtn").addEventListener("click", () => {
+      state.tasks.push({
+        id: uid("t"),
+        gardenId: state.gardens[0] ? state.gardens[0].id : null,
+        title: cur.taskTitle,
+        dueDate: todayLocalStr(),
+        done: false
+      });
+      state.started = true;
+      saveState();
+      renderAll();
+      showToast("Reminder added to Tasks");
+    });
+  }
+
+  function renderAll() {
+    renderHome();
+    if (activeView === "gardens") renderGardens();
+    if (activeView === "tasks") { renderCalendar(); renderTasksList(); }
+    if (activeView === "help") renderHelp();
+  }
+
+  // Modals
+  function openAddGardenModal() {
+    openModal(
+      "Add Garden",
+      `<div class="field"><label for="mGName">Name *</label><input id="mGName" class="input" placeholder="e.g. Patio Tower"></div>
+       <div class="field"><label for="mGType">Type</label>
+         <select id="mGType" class="select"><option>Outdoor</option><option>Indoor</option><option>Greenhouse</option></select>
+       </div>`,
+      `<button type="button" class="btn" id="mCancel">Cancel</button>
+       <button type="button" class="btn btn-primary" id="mSave">Add Garden</button>`
+    );
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    document.getElementById("mSave").addEventListener("click", () => {
+      const name = document.getElementById("mGName").value.trim();
+      if (!name) { showToast("Enter a garden name"); return; }
+      state.gardens.push({ id: uid("g"), name, type: document.getElementById("mGType").value });
+      state.started = true;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast(`Added "${name}"`);
+    });
+  }
+
+  function openPlantModal(gardenId, existingPlant) {
+    const isEdit = Boolean(existingPlant);
+    const presetKey = isEdit ? (existingPlant.preset || "other") : "lettuce";
+    const defDays = (isEdit && existingPlant.stageDays) ? existingPlant.stageDays : PLANT_PRESETS[presetKey];
+    const plantedVal = isEdit ? (existingPlant.plantedDate || todayLocalStr()) : todayLocalStr();
+    const stageVal = isEdit ? (existingPlant.stage || "seed") : "seed";
+    const addDatesChecked = isEdit ? Boolean(existingPlant.addStageDates) : true;
+    const nameVal = isEdit ? existingPlant.name : PLANT_PRESETS[presetKey].name;
+
+    const presetOpts = Object.entries(PLANT_PRESETS)
+      .map(([k, v]) => `<option value="${k}" ${k === presetKey ? "selected" : ""}>${esc(v.name)}</option>`)
+      .join("");
+
+    openModal(
+      isEdit ? "Edit Plant" : "Add Plant",
+      `<div class="field">
+         <label for="mPPreset">Quick Plant Picker</label>
+         <select id="mPPreset" class="select">${presetOpts}</select>
+       </div>
+       <div class="field">
+         <label for="mPName">Plant Name *</label>
+         <input id="mPName" class="input" value="${esc(nameVal)}" placeholder="e.g. Sweet Basil">
+       </div>
+       <div class="form-row">
+         <div class="field">
+           <label for="mPDate">Planted Date</label>
+           <input id="mPDate" type="date" class="input" value="${esc(plantedVal)}">
+         </div>
+         <div class="field">
+           <label for="mPStage">Current Stage</label>
+           <select id="mPStage" class="select">${STAGES.map((s) => `<option value="${s.id}" ${s.id === stageVal ? "selected" : ""}>${esc(s.label)}</option>`).join("")}</select>
+         </div>
+       </div>
+
+       <label class="check-row">
+         <input type="checkbox" id="mPAddDates" ${addDatesChecked ? "checked" : ""}>
+         <span>Add stage check-ins to my Calendar</span>
+       </label>
+
+       <div id="mPMilestonePreview" class="milestone-strip" style="margin-bottom:10px"></div>
+
+       <details class="quiet-details">
+         <summary>Adjust Days (optional)</summary>
+         <div class="card-sub" style="margin:6px 0 8px">Rough estimates — plants grow at their own pace!</div>
+         <div class="form-row">
+           <div class="field"><label for="mDSeed">End Seed (days)</label><input id="mDSeed" type="number" min="0" max="180" class="input" value="${defDays.seedEnd ?? ""}"></div>
+           <div class="field"><label for="mDGrow">Growing Check (days)</label><input id="mDGrow" type="number" min="0" max="240" class="input" value="${defDays.growingCheck ?? ""}"></div>
+           <div class="field"><label for="mDBloom">Blooming Check (0 = skip)</label><input id="mDBloom" type="number" min="0" max="240" class="input" value="${defDays.bloomCheck ?? 0}"></div>
+           <div class="field"><label for="mDHarvest">Ready to Harvest (days)</label><input id="mDHarvest" type="number" min="0" max="365" class="input" value="${defDays.harvestReady ?? ""}"></div>
+         </div>
+       </details>`,
+      `<button type="button" class="btn" id="mCancel">Cancel</button>
+       <button type="button" class="btn btn-primary" id="mSave">${isEdit ? "Save Changes" : "Add Plant"}</button>`
+    );
+
+    const readDays = () => {
+      const s = parseInt(document.getElementById("mDSeed").value, 10);
+      const g = parseInt(document.getElementById("mDGrow").value, 10);
+      const b = parseInt(document.getElementById("mDBloom").value, 10);
+      const h = parseInt(document.getElementById("mDHarvest").value, 10);
+      return {
+        seedEnd: s > 0 ? s : null,
+        growingCheck: g > 0 ? g : null,
+        bloomCheck: b > 0 ? b : null,
+        harvestReady: h > 0 ? h : null
+      };
+    };
+
+    const refreshPreview = () => {
+      const wrap = document.getElementById("mPMilestonePreview");
+      const show = document.getElementById("mPAddDates").checked;
+      const dt = document.getElementById("mPDate").value;
+      if (!show || !dt) { wrap.innerHTML = ""; return; }
+      const ms = computeMilestones(dt, readDays());
+      wrap.innerHTML = ms.map((m) => `<span class="milestone-pill">${esc(m.label)}: ${esc(formatShortDate(m.date))}</span>`).join("");
+    };
+
+    document.getElementById("mPPreset").addEventListener("change", (e) => {
+      const p = PLANT_PRESETS[e.target.value] || PLANT_PRESETS.other;
+      if (e.target.value !== "other") document.getElementById("mPName").value = p.name;
+      document.getElementById("mDSeed").value = p.seedEnd ?? "";
+      document.getElementById("mDGrow").value = p.growingCheck ?? "";
+      document.getElementById("mDBloom").value = p.bloomCheck ?? 0;
+      document.getElementById("mDHarvest").value = p.harvestReady ?? "";
+      refreshPreview();
+    });
+    ["mPDate", "mPAddDates", "mDSeed", "mDGrow", "mDBloom", "mDHarvest"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", refreshPreview);
+      document.getElementById(id).addEventListener("change", refreshPreview);
+    });
+    refreshPreview();
+
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    document.getElementById("mSave").addEventListener("click", () => {
+      const name = document.getElementById("mPName").value.trim();
+      if (!name) { showToast("Enter a plant name"); return; }
+      const preset = document.getElementById("mPPreset").value;
+      const plantedDate = document.getElementById("mPDate").value || "";
+      const stage = document.getElementById("mPStage").value;
+      const addStageDates = document.getElementById("mPAddDates").checked;
+      const stageDays = readDays();
+
+      if (isEdit) {
+        existingPlant.name = name;
+        existingPlant.preset = preset;
+        existingPlant.plantedDate = plantedDate;
+        existingPlant.stage = stage;
+        existingPlant.addStageDates = addStageDates;
+        existingPlant.stageDays = stageDays;
+        syncPlantStageTasks(existingPlant);
+        saveState();
+        closeModal();
+        renderAll();
+        showToast(addStageDates ? "Plant & calendar dates updated!" : "Plant updated!");
+      } else {
+        const np = {
+          id: uid("p"),
+          gardenId,
+          name,
+          preset,
+          plantedDate,
+          stage,
+          addStageDates,
+          stageDays,
+          stagePhotos: {}
+        };
+        state.plants.push(np);
+        syncPlantStageTasks(np);
+        state.started = true;
+        saveState();
+        closeModal();
+        renderAll();
+        showToast(addStageDates ? `Added "${name}" & calendar check-ins!` : `Added "${name}"`);
+      }
+    });
+  }
+
+  function openStripModal(gardenId) {
+    let mp = "good", mn = "good";
+    const g = state.gardens.find((x) => x.id === gardenId);
+    openModal(
+      `Strip Check — ${g ? g.name : "Garden"}`,
+      `<div class="strip-label">pH Strip</div>
+       <div class="swatch-grid" id="mPhGrid">
+         <button type="button" class="swatch-btn" data-mph="low"><span class="swatch-pad" style="background:#F59E0B"></span><span class="swatch-name">Low / Acidic</span></button>
+         <button type="button" class="swatch-btn selected" data-mph="good"><span class="swatch-pad" style="background:#22C55E"></span><span class="swatch-name">Just Right</span></button>
+         <button type="button" class="swatch-btn" data-mph="high"><span class="swatch-pad" style="background:#E11D48"></span><span class="swatch-name">High / Alkaline</span></button>
+       </div>
+       <div class="strip-label">Nitrates Strip</div>
+       <div class="swatch-grid" id="mNGrid">
+         <button type="button" class="swatch-btn" data-mn="low"><span class="swatch-pad" style="background:#FDE047"></span><span class="swatch-name">Low / Hungry</span></button>
+         <button type="button" class="swatch-btn selected" data-mn="good"><span class="swatch-pad" style="background:#F472B6"></span><span class="swatch-name">Good</span></button>
+         <button type="button" class="swatch-btn" data-mn="high"><span class="swatch-pad" style="background:#BE185D"></span><span class="swatch-name">High / Flush</span></button>
+       </div>
+       <div id="mStripFb" class="feedback-box feedback-good">Looks good! No changes needed.</div>
+       <div class="field"><label for="mStripNote">Note (optional)</label><input id="mStripNote" class="input" placeholder="e.g. After watering"></div>`,
+      `<button type="button" class="btn" id="mCancel">Cancel</button>
+       <button type="button" class="btn btn-primary" id="mSave">Save Check</button>`
+    );
+    const syncFb = () => {
+      const fb = getStripFeedback(mp, mn);
+      const b = document.getElementById("mStripFb");
+      b.className = `feedback-box ${fb.cls}`;
+      b.textContent = fb.text;
+    };
+    modalBody.querySelectorAll("[data-mph]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mp = btn.dataset.mph;
+        modalBody.querySelectorAll("[data-mph]").forEach((x) => x.classList.toggle("selected", x.dataset.mph === mp));
+        syncFb();
+      });
+    });
+    modalBody.querySelectorAll("[data-mn]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        mn = btn.dataset.mn;
+        modalBody.querySelectorAll("[data-mn]").forEach((x) => x.classList.toggle("selected", x.dataset.mn === mn));
+        syncFb();
+      });
+    });
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    document.getElementById("mSave").addEventListener("click", () => {
+      state.checks.push({ id: uid("c"), gardenId, date: todayLocalStr(), ph: mp, nitrate: mn, exactPh: "", note: document.getElementById("mStripNote").value.trim() });
+      state.started = true;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast("Strip check saved!");
+    });
+  }
+
+  function openHarvestModal(gardenId, plantName) {
+    openModal(
+      "Log Harvest",
+      `<div class="field"><label for="mHAmount">How much? (optional)</label><input id="mHAmount" class="input" placeholder="e.g. a handful of basil, 4 tomatoes"></div>
+       <div class="field"><label for="mHPlant">Plant</label><input id="mHPlant" class="input" value="${esc(plantName)}" placeholder="e.g. Sweet Basil"></div>
+       <div class="field"><label for="mHNote">Note (optional)</label><input id="mHNote" class="input" placeholder="Fresh & crispy!"></div>`,
+      `<button type="button" class="btn" id="mCancel">Cancel</button>
+       <button type="button" class="btn btn-primary" id="mSave">Save Harvest</button>`
+    );
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    document.getElementById("mSave").addEventListener("click", () => {
+      state.harvests.push({
+        id: uid("h"),
+        gardenId,
+        plantName: document.getElementById("mHPlant").value.trim(),
+        date: todayLocalStr(),
+        amount: document.getElementById("mHAmount").value.trim() || "Harvest",
+        note: document.getElementById("mHNote").value.trim()
+      });
+      state.started = true;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast("Harvest logged!");
+    });
+  }
+
+  function openAddTaskModal(defaultDate) {
+    const gOpts = `<option value="">Any garden</option>` + state.gardens.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+    openModal(
+      "Add Task",
+      `<div class="field"><label for="mTTitle">Task *</label><input id="mTTitle" class="input" placeholder="e.g. Dip test strip"></div>
+       <div class="form-row">
+         <div class="field"><label for="mTDate">Date (optional)</label><input id="mTDate" type="date" class="input" value="${defaultDate || todayLocalStr()}"></div>
+         <div class="field"><label for="mTGarden">Garden (optional)</label><select id="mTGarden" class="select">${gOpts}</select></div>
+       </div>`,
+      `<button type="button" class="btn" id="mCancel">Cancel</button>
+       <button type="button" class="btn btn-primary" id="mSave">Add Task</button>`
+    );
+    document.getElementById("mCancel").addEventListener("click", closeModal);
+    document.getElementById("mSave").addEventListener("click", () => {
+      const title = document.getElementById("mTTitle").value.trim();
+      if (!title) { showToast("Enter a task title"); return; }
+      state.tasks.push({
+        id: uid("t"),
+        gardenId: document.getElementById("mTGarden").value || null,
+        title,
+        dueDate: document.getElementById("mTDate").value || todayLocalStr(),
+        done: false
+      });
+      state.started = true;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast("Task added");
+    });
+  }
+
+  function openSetupModal() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    openModal(
+      "Setup & Backup",
+      `<div class="switch-row">
+         <div>
+           <div style="font-size:15px;font-weight:700">Dark Mode</div>
+           <div class="card-sub">Easy on the eyes at night</div>
+         </div>
+         <button type="button" class="toggle ${isDark ? "on" : ""}" id="sDarkToggle" role="switch" aria-checked="${isDark ? "true" : "false"}"></button>
+       </div>
+
+       <div style="padding:14px 0; border-bottom:1px solid var(--border)">
+         <div style="font-size:15px;font-weight:700;margin-bottom:4px">Quick Guide</div>
+         <div class="card-sub">Dip a pool test strip in your water, tap the matching pH and Nitrates colors on Home, and snap stage photos as your plants grow. Check the Tasks calendar for approximate check-in dates!</div>
+       </div>
+
+       <div style="padding:14px 0; border-bottom:1px solid var(--border)">
+         <div style="font-size:15px;font-weight:700;margin-bottom:8px">Backup Your Garden</div>
+         <div class="card-sub" style="margin-bottom:8px">Includes your stage photos and approximate calendar dates.</div>
+         <div class="btn-row" style="margin-bottom:10px">
+           <button type="button" class="btn btn-primary btn-sm" id="sExportBtn">Export Backup (.json)</button>
+         </div>
+         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
+           <button type="button" class="btn btn-sm ${importMode === "merge" ? "btn-soft" : ""}" id="sModeMerge">Merge</button>
+           <button type="button" class="btn btn-sm ${importMode === "replace" ? "btn-soft" : ""}" id="sModeReplace">Replace</button>
+           <label for="importFileInput" class="btn btn-sm" style="cursor:pointer">Choose .json File</label>
+         </div>
+       </div>
+
+       <div style="padding-top:14px">
+         <div style="font-size:15px;font-weight:700;margin-bottom:8px">Sample Data &amp; Reset</div>
+         <div class="btn-row">
+           <button type="button" class="btn btn-soft btn-sm" id="sLoadSampleBtn">Load Sample Garden</button>
+           <button type="button" class="btn btn-danger btn-sm" id="sClearAllBtn">Clear All Data</button>
+         </div>
+       </div>`,
+      `<button type="button" class="btn" id="sDoneBtn">Done</button>`
+    );
+    document.getElementById("sDoneBtn").addEventListener("click", closeModal);
+    document.getElementById("sDarkToggle").addEventListener("click", (e) => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      e.currentTarget.classList.toggle("on", next === "dark");
+      e.currentTarget.setAttribute("aria-checked", next === "dark" ? "true" : "false");
+    });
+    document.getElementById("sExportBtn").addEventListener("click", exportBackup);
+    document.getElementById("sModeMerge").addEventListener("click", () => {
+      importMode = "merge";
+      document.getElementById("sModeMerge").className = "btn btn-sm btn-soft";
+      document.getElementById("sModeReplace").className = "btn btn-sm";
+    });
+    document.getElementById("sModeReplace").addEventListener("click", () => {
+      importMode = "replace";
+      document.getElementById("sModeReplace").className = "btn btn-sm btn-soft";
+      document.getElementById("sModeMerge").className = "btn btn-sm";
+    });
+    document.getElementById("sLoadSampleBtn").addEventListener("click", () => {
+      state = buildSampleState();
+      saveState();
+      closeModal();
+      renderAll();
+      showToast("Sample garden loaded!");
+    });
+    document.getElementById("sClearAllBtn").addEventListener("click", () => {
+      openConfirm("Clear all data?", "This removes all gardens, plants, photos, strip checks, and tasks from this device.", "Clear All", () => {
+        state = blankState();
+        state.started = true;
+        saveState();
+        renderAll();
+        showToast("All data cleared");
+      });
+    });
+  }
+
+  function exportBackup() {
+    const payload = { app: "HydroGrow Pro", version: 3, exportedAt: new Date().toISOString(), state };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `hydrogrow-backup-${todayLocalStr()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 100);
+    showToast("Backup downloaded!");
+  }
+
+  function mergeById(a, b) {
+    const map = new Map();
+    a.forEach((x) => { if (x && x.id) map.set(x.id, x); });
+    b.forEach((x) => { if (x && x.id) map.set(x.id, x); });
+    return Array.from(map.values());
+  }
+
+  function importBackupObject(obj, mode) {
+    const inc = obj && obj.state ? obj.state : obj;
+    if (!inc || typeof inc !== "object" || !Array.isArray(inc.gardens)) {
+      throw new Error("Invalid backup");
+    }
+    const clean = {
+      gardens: Array.isArray(inc.gardens) ? inc.gardens : [],
+      plants: Array.isArray(inc.plants) ? inc.plants.map((pl) => ({
+        ...pl,
+        stagePhotos: pl.stagePhotos && typeof pl.stagePhotos === "object" ? pl.stagePhotos : {}
+      })) : [],
+      checks: Array.isArray(inc.checks) ? inc.checks : [],
+      harvests: Array.isArray(inc.harvests) ? inc.harvests : [],
+      tasks: Array.isArray(inc.tasks) ? inc.tasks : [],
+      started: true
+    };
+    state = mode === "replace" ? clean : {
+      gardens: mergeById(state.gardens, clean.gardens),
+      plants: mergeById(state.plants, clean.plants),
+      checks: mergeById(state.checks, clean.checks),
+      harvests: mergeById(state.harvests, clean.harvests),
+      tasks: mergeById(state.tasks, clean.tasks),
+      started: true
+    };
+    saveState();
+    renderAll();
+  }
+
+  // Handle stage photo file inputs
+  function handleStageFileInput(e) {
+    const file = e.target.files && e.target.files[0];
+    const target = pendingPhotoTarget;
+    e.target.value = "";
+    if (!file || !target) return;
+    compressImageFile(file, 600, 0.65)
+      .then((dataUrl) => {
+        const ok = saveStagePhoto(target.plantId, target.stageId, dataUrl);
+        if (ok) {
+          showToast("Stage photo saved!");
+          renderGardens();
+          openStagePhotoModal(target.plantId, target.stageId);
+        }
+      })
+      .catch(() => {
+        showToast("Could not load that photo");
+      });
+  }
+  document.getElementById("stageCameraInput").addEventListener("change", handleStageFileInput);
+  document.getElementById("stageLibraryInput").addEventListener("change", handleStageFileInput);
+
+  // Event bindings
+  document.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+  document.getElementById("openSetupBtn").addEventListener("click", openSetupModal);
+  document.getElementById("homeJumpTasksBtn").addEventListener("click", () => switchView("tasks"));
+  document.getElementById("addGardenBtn").addEventListener("click", openAddGardenModal);
+  document.getElementById("addTaskBtn").addEventListener("click", () => openAddTaskModal(selectedDate || todayLocalStr()));
+  document.getElementById("clearDateBtn").addEventListener("click", () => { selectedDate = null; renderCalendar(); renderTasksList(); });
+
+  document.getElementById("welcomeLoadSampleBtn").addEventListener("click", () => {
+    state = buildSampleState();
+    saveState();
+    renderAll();
+    showToast("Sample garden loaded!");
+  });
+  document.getElementById("welcomeStartBlankBtn").addEventListener("click", () => {
+    state.started = true;
+    saveState();
+    renderAll();
+  });
+
+  document.querySelectorAll("#phSwatchGrid .swatch-btn").forEach((b) => {
+    b.addEventListener("click", () => { selPh = b.dataset.ph; renderStripPicker(); });
+  });
+  document.querySelectorAll("#nitrateSwatchGrid .swatch-btn").forEach((b) => {
+    b.addEventListener("click", () => { selNitrate = b.dataset.nitrate; renderStripPicker(); });
+  });
+
+  document.getElementById("saveStripCheckBtn").addEventListener("click", () => {
+    const selG = document.getElementById("stripGardenSelect");
+    const gardenId = (state.gardens.length && selG.value) ? selG.value : null;
+    state.checks.push({
+      id: uid("c"),
+      gardenId,
+      date: todayLocalStr(),
+      ph: selPh,
+      nitrate: selNitrate,
+      exactPh: document.getElementById("stripExactPh").value.trim(),
+      note: document.getElementById("stripNote").value.trim()
+    });
+    state.started = true;
+    saveState();
+    document.getElementById("stripExactPh").value = "";
+    document.getElementById("stripNote").value = "";
+    renderAll();
+    showToast("Strip check saved!");
+  });
+
+  document.getElementById("calPrevBtn").addEventListener("click", () => {
+    calMonth -= 1;
+    if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+    renderCalendar();
+  });
+  document.getElementById("calNextBtn").addEventListener("click", () => {
+    calMonth += 1;
+    if (calMonth > 11) { calMonth = 0; calYear += 1; }
+    renderCalendar();
+  });
+  document.getElementById("calTodayBtn").addEventListener("click", () => {
+    const d = new Date();
+    calYear = d.getFullYear();
+    calMonth = d.getMonth();
+    selectedDate = todayLocalStr();
+    renderCalendar();
+    renderTasksList();
+  });
+
+  document.getElementById("importFileInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        importBackupObject(JSON.parse(String(reader.result)), importMode);
+        closeModal();
+        showToast(`Backup imported (${importMode})!`);
+      } catch (err) {
+        showToast("Could not read backup file");
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file);
+  });
+
+  // Expose minimal test handle
+  window.__HYDROGROW__ = {
+    PLANT_PRESETS,
+    computeMilestones,
+    syncPlantStageTasks,
+    saveStagePhoto,
+    deleteStagePhoto,
+    getStripFeedback,
+    importBackupObject,
+    buildSampleState,
+    blankState,
+    todayLocalStr,
+    addDaysLocal,
+    getState: () => state,
+    setState: (s) => { state = s; saveState(); renderAll(); }
+  };
+
+  // Init
+  applyTheme(lsGet(KEY_THEME, "light"));
+  try {
+    if (new URLSearchParams(window.location.search).get("new") === "1") {
+      state = blankState();
+      state.started = true;
+      saveState();
+    }
+  } catch (e) {}
+  renderAll();
+})();
+</script>
 </body>
 </html>
